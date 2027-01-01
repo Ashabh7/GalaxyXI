@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e8f708d5b04e697614f35b83972b761c53f99bbd542cfd186d1732e74f45f471'>;
+  StorageHashBase<'103a7a7a334e4eba732d1e66a26f69af0010fa7f9194438b42fb139abdb10971'>;
 export type ExecutionHash =
   ExecutionHashBase<'f90f23682966d39cde71e96b5fd5f0991209dccb1aa3d340825ab17b34c74fba'>;
 export type ProfileHash =
@@ -341,6 +341,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['Player']['id'];
     name: FieldOutputTypes['public']['Player']['name'];
     nationality: FieldOutputTypes['public']['Player']['nationality'];
+    overallRating: FieldOutputTypes['public']['Player']['overallRating'];
     position: FieldOutputTypes['public']['Player']['position'];
     updatedAt: FieldOutputTypes['public']['Player']['updatedAt'];
     club: public_Club;
@@ -478,6 +479,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly overallRating: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly position: {
@@ -693,6 +700,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly overallRating: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly position: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -727,6 +738,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly nationality: { readonly column: 'nationality' };
+                readonly overallRating: { readonly column: 'overallRating' };
                 readonly position: { readonly column: 'position' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };

@@ -164,6 +164,13 @@
                   "kind": "scalar"
                 }
               },
+              "overallRating": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "position": {
                 "nullable": false,
                 "type": {
@@ -219,6 +226,9 @@
                 },
                 "nationality": {
                   "column": "nationality"
+                },
+                "overallRating": {
+                  "column": "overallRating"
                 },
                 "position": {
                   "column": "position"
@@ -429,6 +439,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "overallRating": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
                 "position": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -559,7 +574,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e8f708d5b04e697614f35b83972b761c53f99bbd542cfd186d1732e74f45f471"
+    "storageHash": "103a7a7a334e4eba732d1e66a26f69af0010fa7f9194438b42fb139abdb10971"
   },
   "execution": {
     "executionHash": "f90f23682966d39cde71e96b5fd5f0991209dccb1aa3d340825ab17b34c74fba",

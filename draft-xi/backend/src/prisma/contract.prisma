@@ -26,13 +26,16 @@ model Club {
 }
 
 model Player {
-  id          Int      @id @default(autoincrement())
-  name        String
-  position    String
-  nationality String?
-  dateOfBirth DateTime?
-  club        Club     @relation(fields: [clubId], references: [id])
-  clubId      Int
-  createdAt   DateTime @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
+  id            Int      @id @default(autoincrement())
+  name          String
+  position      String
+  nationality   String?
+  dateOfBirth   DateTime?
+  overallRating Int
+
+  club          Club     @relation(fields: [clubId], references: [id])
+  clubId        Int
+
+  createdAt     DateTime @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
 }
