@@ -115,6 +115,7 @@ model League {
   createdAt       DateTime @default(now()) @onCreate(now())
   updatedAt       temporal.UpdatedAt
   teams           LeagueTeam[]
+  fixtures Fixture[]
 }
 
 model LeagueTeam {
@@ -138,6 +139,42 @@ model LeagueTeam {
 
   createdAt    DateTime @default(now()) @onCreate(now())
   updatedAt    temporal.UpdatedAt
+  homeFixtures Fixture[] @relation("HomeTeam")
+  awayFixtures Fixture[] @relation("AwayTeam")
 
   @@unique([leagueId, clubId])
+}
+
+model Fixture {
+  id          Int      @id @default(autoincrement())
+  matchday    Int
+  status      String   @default("SCHEDULED")
+  completedAt DateTime?
+
+  league      League   @relation(fields: [leagueId], references: [id])
+  leagueId    Int
+
+  homeTeam    LeagueTeam @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  homeTeamId  Int
+
+  awayTeam    LeagueTeam @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  awayTeamId  Int
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+  result      MatchResult?
+
+  @@unique([leagueId, matchday, homeTeamId, awayTeamId])
+}
+
+model MatchResult {
+  id          Int      @id @default(autoincrement())
+  homeGoals   Int
+  awayGoals   Int
+
+  fixture     Fixture  @relation(fields: [fixtureId], references: [id])
+  fixtureId   Int      @unique
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
 }

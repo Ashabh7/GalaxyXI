@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a79f9177b7142dce8e5f080688677e4d01b80a19b54da7cf300779a2b64ed4c9'>;
+  StorageHashBase<'aa6fe511d6c31359b6ebd5523bb7ff655230918d98a7ca264cdd71f22d706224'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d9bd9a802d4362d3810df07476a602b032c338fa33113329d215371778ad19e6'>;
+  ExecutionHashBase<'42762617c024ac507de951d9c2da19a1c5f147651aff013bb79cbc2dac0f30a2'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -361,6 +361,22 @@ export namespace Models {
     player: public_Player;
     readonly [RelationKeys]?: 'draft' | 'player';
   };
+  export type public_Fixture = {
+    awayTeamId: FieldOutputTypes['public']['Fixture']['awayTeamId'];
+    completedAt: FieldOutputTypes['public']['Fixture']['completedAt'];
+    createdAt: FieldOutputTypes['public']['Fixture']['createdAt'];
+    homeTeamId: FieldOutputTypes['public']['Fixture']['homeTeamId'];
+    id: FieldOutputTypes['public']['Fixture']['id'];
+    leagueId: FieldOutputTypes['public']['Fixture']['leagueId'];
+    matchday: FieldOutputTypes['public']['Fixture']['matchday'];
+    status: FieldOutputTypes['public']['Fixture']['status'];
+    updatedAt: FieldOutputTypes['public']['Fixture']['updatedAt'];
+    awayTeam: public_LeagueTeam;
+    homeTeam: public_LeagueTeam;
+    league: public_League;
+    result: public_MatchResult | null;
+    readonly [RelationKeys]?: 'awayTeam' | 'homeTeam' | 'league' | 'result';
+  };
   export type public_Formation = {
     code: FieldOutputTypes['public']['Formation']['code'];
     createdAt: FieldOutputTypes['public']['Formation']['createdAt'];
@@ -389,8 +405,9 @@ export namespace Models {
     status: FieldOutputTypes['public']['League']['status'];
     updatedAt: FieldOutputTypes['public']['League']['updatedAt'];
     draft: public_Draft;
+    fixtures: public_Fixture[];
     teams: public_LeagueTeam[];
-    readonly [RelationKeys]?: 'draft' | 'teams';
+    readonly [RelationKeys]?: 'draft' | 'fixtures' | 'teams';
   };
   export type public_LeagueTeam = {
     clubId: FieldOutputTypes['public']['LeagueTeam']['clubId'];
@@ -407,9 +424,21 @@ export namespace Models {
     points: FieldOutputTypes['public']['LeagueTeam']['points'];
     updatedAt: FieldOutputTypes['public']['LeagueTeam']['updatedAt'];
     wins: FieldOutputTypes['public']['LeagueTeam']['wins'];
+    awayFixtures: public_Fixture[];
     club: public_Club | null;
+    homeFixtures: public_Fixture[];
     league: public_League;
-    readonly [RelationKeys]?: 'club' | 'league';
+    readonly [RelationKeys]?: 'awayFixtures' | 'club' | 'homeFixtures' | 'league';
+  };
+  export type public_MatchResult = {
+    awayGoals: FieldOutputTypes['public']['MatchResult']['awayGoals'];
+    createdAt: FieldOutputTypes['public']['MatchResult']['createdAt'];
+    fixtureId: FieldOutputTypes['public']['MatchResult']['fixtureId'];
+    homeGoals: FieldOutputTypes['public']['MatchResult']['homeGoals'];
+    id: FieldOutputTypes['public']['MatchResult']['id'];
+    updatedAt: FieldOutputTypes['public']['MatchResult']['updatedAt'];
+    fixture: public_Fixture;
+    readonly [RelationKeys]?: 'fixture';
   };
   export type public_Player = {
     clubId: FieldOutputTypes['public']['Player']['clubId'];
@@ -443,10 +472,12 @@ export declare const models: {
     Club: Models.public_Club;
     Draft: Models.public_Draft;
     DraftSelection: Models.public_DraftSelection;
+    Fixture: Models.public_Fixture;
     Formation: Models.public_Formation;
     FormationPosition: Models.public_FormationPosition;
     League: Models.public_League;
     LeagueTeam: Models.public_LeagueTeam;
+    MatchResult: Models.public_MatchResult;
     Player: Models.public_Player;
     User: Models.public_User;
   };
@@ -713,6 +744,138 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Player';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Fixture: {
+              columns: {
+                readonly awayTeamId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly homeTeamId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly leagueId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly matchday: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'SCHEDULED'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['leagueId', 'matchday', 'homeTeamId', 'awayTeamId'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'Fixture_awayTeamId_idx_17f82264';
+                  readonly prefix: 'Fixture_awayTeamId_idx';
+                  readonly columns: readonly ['awayTeamId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Fixture_homeTeamId_idx_2a4bf710';
+                  readonly prefix: 'Fixture_homeTeamId_idx';
+                  readonly columns: readonly ['homeTeamId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Fixture_leagueId_idx_1296e985';
+                  readonly prefix: 'Fixture_leagueId_idx';
+                  readonly columns: readonly ['leagueId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Fixture';
+                    readonly columns: readonly ['awayTeamId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LeagueTeam';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Fixture';
+                    readonly columns: readonly ['homeTeamId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LeagueTeam';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Fixture';
+                    readonly columns: readonly ['leagueId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'League';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1074,6 +1237,70 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly MatchResult: {
+              columns: {
+                readonly awayGoals: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fixtureId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly homeGoals: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['fixtureId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MatchResult';
+                    readonly columns: readonly ['fixtureId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Fixture';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Player: {
               columns: {
                 readonly clubId: {
@@ -1241,6 +1468,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DraftSelection';
     };
+    readonly Fixture: { readonly namespace: 'public' & NamespaceId; readonly model: 'Fixture' };
     readonly Formation: { readonly namespace: 'public' & NamespaceId; readonly model: 'Formation' };
     readonly FormationPosition: {
       readonly namespace: 'public' & NamespaceId;
@@ -1250,6 +1478,10 @@ type ContractBase = Omit<
     readonly LeagueTeam: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LeagueTeam';
+    };
+    readonly MatchResult: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MatchResult';
     };
     readonly Player: { readonly namespace: 'public' & NamespaceId; readonly model: 'Player' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
@@ -1508,6 +1740,123 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Fixture: {
+            readonly fields: {
+              readonly awayTeamId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly homeTeamId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly leagueId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly matchday: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly awayTeam: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LeagueTeam';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['awayTeamId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly homeTeam: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LeagueTeam';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['homeTeamId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly league: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'League';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['leagueId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly result: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MatchResult';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['fixtureId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Fixture';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly awayTeamId: { readonly column: 'awayTeamId' };
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly homeTeamId: { readonly column: 'homeTeamId' };
+                readonly id: { readonly column: 'id' };
+                readonly leagueId: { readonly column: 'leagueId' };
+                readonly matchday: { readonly column: 'matchday' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly Formation: {
             readonly fields: {
               readonly code: {
@@ -1681,6 +2030,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly fixtures: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Fixture';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['leagueId'];
+                };
+              };
               readonly teams: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1774,6 +2134,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly awayFixtures: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Fixture';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['awayTeamId'];
+                };
+              };
               readonly club: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Club' };
                 readonly cardinality: 'N:1';
@@ -1781,6 +2152,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['clubId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly homeFixtures: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Fixture';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['homeTeamId'];
                 };
               };
               readonly league: {
@@ -1814,6 +2196,68 @@ type ContractBase = Omit<
                 readonly points: { readonly column: 'points' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly wins: { readonly column: 'wins' };
+              };
+            };
+          };
+          readonly MatchResult: {
+            readonly fields: {
+              readonly awayGoals: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fixtureId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly homeGoals: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly fixture: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Fixture';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['fixtureId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MatchResult';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly awayGoals: { readonly column: 'awayGoals' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fixtureId: { readonly column: 'fixtureId' };
+                readonly homeGoals: { readonly column: 'homeGoals' };
+                readonly id: { readonly column: 'id' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -2071,6 +2515,35 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'Fixture';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Fixture';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'Formation';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -2159,6 +2632,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'LeagueTeam';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'MatchResult';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'MatchResult';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
