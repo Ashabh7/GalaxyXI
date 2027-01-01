@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e22e408c1c305b2bff68278f947baa183691be9ce1cf566b40e88493a15e60a9'>;
+  StorageHashBase<'a79f9177b7142dce8e5f080688677e4d01b80a19b54da7cf300779a2b64ed4c9'>;
 export type ExecutionHash =
-  ExecutionHashBase<'03010e92d3a7472984431bc4460e5da79c3d8d6956311abb47ac52f5f5e5dbbc'>;
+  ExecutionHashBase<'d9bd9a802d4362d3810df07476a602b032c338fa33113329d215371778ad19e6'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -331,8 +331,9 @@ export namespace Models {
     name: FieldOutputTypes['public']['Club']['name'];
     shortName: FieldOutputTypes['public']['Club']['shortName'];
     updatedAt: FieldOutputTypes['public']['Club']['updatedAt'];
+    leagueTeams: public_LeagueTeam[];
     players: public_Player[];
-    readonly [RelationKeys]?: 'players';
+    readonly [RelationKeys]?: 'leagueTeams' | 'players';
   };
   export type public_Draft = {
     completedAt: FieldOutputTypes['public']['Draft']['completedAt'];
@@ -343,9 +344,10 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Draft']['updatedAt'];
     userId: FieldOutputTypes['public']['Draft']['userId'];
     formation: public_Formation;
+    league: public_League | null;
     selections: public_DraftSelection[];
     user: public_User;
-    readonly [RelationKeys]?: 'formation' | 'selections' | 'user';
+    readonly [RelationKeys]?: 'formation' | 'league' | 'selections' | 'user';
   };
   export type public_DraftSelection = {
     draftId: FieldOutputTypes['public']['DraftSelection']['draftId'];
@@ -378,6 +380,36 @@ export namespace Models {
     slotNumber: FieldOutputTypes['public']['FormationPosition']['slotNumber'];
     formation: public_Formation;
     readonly [RelationKeys]?: 'formation';
+  };
+  export type public_League = {
+    createdAt: FieldOutputTypes['public']['League']['createdAt'];
+    currentMatchday: FieldOutputTypes['public']['League']['currentMatchday'];
+    draftId: FieldOutputTypes['public']['League']['draftId'];
+    id: FieldOutputTypes['public']['League']['id'];
+    status: FieldOutputTypes['public']['League']['status'];
+    updatedAt: FieldOutputTypes['public']['League']['updatedAt'];
+    draft: public_Draft;
+    teams: public_LeagueTeam[];
+    readonly [RelationKeys]?: 'draft' | 'teams';
+  };
+  export type public_LeagueTeam = {
+    clubId: FieldOutputTypes['public']['LeagueTeam']['clubId'];
+    createdAt: FieldOutputTypes['public']['LeagueTeam']['createdAt'];
+    draws: FieldOutputTypes['public']['LeagueTeam']['draws'];
+    goalsAgainst: FieldOutputTypes['public']['LeagueTeam']['goalsAgainst'];
+    goalsFor: FieldOutputTypes['public']['LeagueTeam']['goalsFor'];
+    id: FieldOutputTypes['public']['LeagueTeam']['id'];
+    isUserTeam: FieldOutputTypes['public']['LeagueTeam']['isUserTeam'];
+    leagueId: FieldOutputTypes['public']['LeagueTeam']['leagueId'];
+    losses: FieldOutputTypes['public']['LeagueTeam']['losses'];
+    name: FieldOutputTypes['public']['LeagueTeam']['name'];
+    played: FieldOutputTypes['public']['LeagueTeam']['played'];
+    points: FieldOutputTypes['public']['LeagueTeam']['points'];
+    updatedAt: FieldOutputTypes['public']['LeagueTeam']['updatedAt'];
+    wins: FieldOutputTypes['public']['LeagueTeam']['wins'];
+    club: public_Club | null;
+    league: public_League;
+    readonly [RelationKeys]?: 'club' | 'league';
   };
   export type public_Player = {
     clubId: FieldOutputTypes['public']['Player']['clubId'];
@@ -413,6 +445,8 @@ export declare const models: {
     DraftSelection: Models.public_DraftSelection;
     Formation: Models.public_Formation;
     FormationPosition: Models.public_FormationPosition;
+    League: Models.public_League;
+    LeagueTeam: Models.public_LeagueTeam;
     Player: Models.public_Player;
     User: Models.public_User;
   };
@@ -799,6 +833,247 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly League: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly currentMatchday: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly draftId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'NOT_STARTED'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['draftId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'League';
+                    readonly columns: readonly ['draftId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Draft';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly LeagueTeam: {
+              columns: {
+                readonly clubId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly draws: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly goalsAgainst: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly goalsFor: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly isUserTeam: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly leagueId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly losses: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly played: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly points: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly wins: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['leagueId', 'clubId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'LeagueTeam_clubId_idx_7aff947d';
+                  readonly prefix: 'LeagueTeam_clubId_idx';
+                  readonly columns: readonly ['clubId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'LeagueTeam_leagueId_idx_1296e985';
+                  readonly prefix: 'LeagueTeam_leagueId_idx';
+                  readonly columns: readonly ['leagueId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LeagueTeam';
+                    readonly columns: readonly ['clubId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Club';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LeagueTeam';
+                    readonly columns: readonly ['leagueId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'League';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Player: {
               columns: {
                 readonly clubId: {
@@ -971,6 +1246,11 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FormationPosition';
     };
+    readonly League: { readonly namespace: 'public' & NamespaceId; readonly model: 'League' };
+    readonly LeagueTeam: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LeagueTeam';
+    };
     readonly Player: { readonly namespace: 'public' & NamespaceId; readonly model: 'Player' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
@@ -1014,6 +1294,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly leagueTeams: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LeagueTeam';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clubId'];
+                };
+              };
               readonly players: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1093,6 +1384,18 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['formationId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly league: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'League';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['draftId'];
                 };
               };
               readonly selections: {
@@ -1327,6 +1630,190 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly position: { readonly column: 'position' };
                 readonly slotNumber: { readonly column: 'slotNumber' };
+              };
+            };
+          };
+          readonly League: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly currentMatchday: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly draftId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly draft: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Draft';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['draftId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly teams: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LeagueTeam';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['leagueId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'League';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly currentMatchday: { readonly column: 'currentMatchday' };
+                readonly draftId: { readonly column: 'draftId' };
+                readonly id: { readonly column: 'id' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly LeagueTeam: {
+            readonly fields: {
+              readonly clubId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly draws: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly goalsAgainst: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly goalsFor: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly isUserTeam: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly leagueId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly losses: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly played: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly points: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly wins: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly club: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Club' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['clubId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly league: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'League';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['leagueId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LeagueTeam';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly clubId: { readonly column: 'clubId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly draws: { readonly column: 'draws' };
+                readonly goalsAgainst: { readonly column: 'goalsAgainst' };
+                readonly goalsFor: { readonly column: 'goalsFor' };
+                readonly id: { readonly column: 'id' };
+                readonly isUserTeam: { readonly column: 'isUserTeam' };
+                readonly leagueId: { readonly column: 'leagueId' };
+                readonly losses: { readonly column: 'losses' };
+                readonly name: { readonly column: 'name' };
+                readonly played: { readonly column: 'played' };
+                readonly points: { readonly column: 'points' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly wins: { readonly column: 'wins' };
               };
             };
           };
@@ -1615,6 +2102,64 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'FormationPosition';
             readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'League';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'League';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'LeagueTeam';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'LeagueTeam';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },
