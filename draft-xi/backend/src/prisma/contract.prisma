@@ -14,3 +14,25 @@ model User {
   createdAt    DateTime           @default(now()) @onCreate(now())
   updatedAt    temporal.UpdatedAt
 }
+
+model Club {
+  id        Int                @id @default(autoincrement())
+  name      String
+  shortName String?
+  country   String?
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+  players Player[]
+}
+
+model Player {
+  id          Int      @id @default(autoincrement())
+  name        String
+  position    String
+  nationality String?
+  dateOfBirth DateTime?
+  club        Club     @relation(fields: [clubId], references: [id])
+  clubId      Int
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
